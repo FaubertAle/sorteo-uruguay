@@ -1,0 +1,124 @@
+{
+  "generadoEn": "2026-06-13T00:00:43.437Z",
+  "rondaActual": "2",
+  "campeon": {
+    "nombreCompleto": "Cristina Casa",
+    "area": "Auditoria",
+    "numero": "42"
+  },
+  "rondas": {
+    "2": [
+      {
+        "jugador1": "Cristina Casa",
+        "area1": "Auditoria",
+        "jugador2": "Santiago Simbaña",
+        "area2": "HSE",
+        "ganador": "Cristina Casa"
+      }
+    ],
+    "4": [
+      {
+        "jugador1": "Cristina Casa",
+        "area1": "Auditoria",
+        "jugador2": "Jorge Andrade",
+        "area2": "Proyectos",
+        "ganador": "Cristina Casa"
+      },
+      {
+        "jugador1": "Santiago Simbaña",
+        "area1": "HSE",
+        "jugador2": "Andrés Morales",
+        "area2": "Proyectos",
+        "ganador": "Santiago Simbaña"
+      }
+    ],
+    "8": [
+      {
+        "jugador1": "Cristina Casa",
+        "area1": "Auditoria",
+        "jugador2": "Ana Pazmiño",
+        "area2": "Legal",
+        "ganador": "Cristina Casa"
+      },
+      {
+        "jugador1": "Jorge Andrade",
+        "area1": "Proyectos",
+        "jugador2": "Amy Miño",
+        "area2": "Contabilidad",
+        "ganador": "Jorge Andrade"
+      },
+      {
+        "jugador1": "Santiago Simbaña",
+        "area1": "HSE",
+        "jugador2": "Dulce Salvador",
+        "area2": "Operaciones",
+        "ganador": "Santiago Simbaña"
+      },
+      {
+        "jugador1": "Andrés Morales",
+        "area1": "Proyectos",
+        "jugador2": "Juan Montenegro",
+        "area2": "Proyectos",
+        "ganador": "Andrés Morales"
+      }
+    ],
+    "16": [
+      {
+        "jugador1": "Mario Cesém",
+        "area1": "Proyectos",
+        "jugador2": "Cristina Casa",
+        "area2": "Auditoria",
+        "ganador": "Cristina Casa"
+      },
+      {
+        "jugador1": "Ana Pazmiño",
+        "area1": "Legal",
+        "jugador2": "Samantha Cortéz",
+        "area2": "Proyectos",
+        "ganador": "Ana Pazmiño"
+      },
+      {
+        "jugador1": "Mateo Hurtado",
+        "area1": "Proyectos",
+        "jugador2": "Jorge Andrade",
+        "area2": "Proyectos",
+        "ganador": "Jorge Andrade"
+      },
+      {
+        "jugador1": "Jhon Lozano",
+        "area1": "Proyectos",
+        "jugador2": "Amy Miño",
+        "area2": "Contabilidad",
+        "ganador": "Amy Miño"
+      },
+      {
+        "jugador1": "Ángel Fárez",
+        "area1": "Proyectos",
+        "jugador2": "Santiago Simbaña",
+        "area2": "HSE",
+        "ganador": "Santiago Simbaña"
+      },
+      {
+        "jugador1": "Dulce Salvador",
+        "area1": "Operaciones",
+        "jugador2": "Álex Benavides",
+        "area2": "Administracion Corporativa",
+        "ganador": "Dulce Salvador"
+      },
+      {
+        "jugador1": "Andrés Morales",
+        "area1": "Proyectos",
+        "jugador2": "Fayzury Necpas",
+        "area2": "Administracion Corporativa",
+        "ganador": "Andrés Morales"
+      },
+      {
+        "jugador1": "Kevin Jaramillo",
+        "area1": "Contabilidad",
+        "jugador2": "Juan Montenegro",
+        "area2": "Proyectos",
+        "ganador": "Juan Montenegro"
+      }
+    ]
+  }
+}

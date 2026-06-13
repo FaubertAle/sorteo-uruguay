@@ -1,0 +1,506 @@
+---
+import { readFile } from 'fs/promises';
+
+import Layout from '../layouts/Layout.astro';
+
+type RoundMatch = {
+	jugador1: string;
+	area1: string;
+	jugador2: string;
+	area2: string;
+	ganador: string | null;
+};
+
+type Champion = {
+	nombreCompleto: string;
+	area: string;
+	numero: string;
+};
+
+type RoundsData = {
+	generadoEn: string | null;
+	rondaActual: string | null;
+	campeon: Champion | null;
+	rondas: Record<string, RoundMatch[]>;
+};
+
+const source = await readFile('public/rondas.json', 'utf-8');
+const roundsData = JSON.parse(source) as RoundsData;
+
+const roundOrder = ['16', '8', '4', '2'] as const;
+const roundLabels = {
+	'16': { count: '16 jugadores', title: 'Octavos' },
+	'8': { count: '8 jugadores', title: 'Cuartos' },
+	'4': { count: '4 jugadores', title: 'Semifinal' },
+	'2': { count: '2 jugadores', title: 'Final' },
+};
+
+const currentRoundName =
+	roundsData.rondaActual && roundLabels[roundsData.rondaActual as keyof typeof roundLabels]
+		? roundLabels[roundsData.rondaActual as keyof typeof roundLabels].title
+		: 'Torneo completado';
+
+const totalParticipants = (roundsData.rondas['16']?.length ?? 0) * 2;
+---
+
+<Layout title="Sorteo Eliminatorio">
+	<div class="knockout-page">
+		<div class="beam beam-left"></div>
+		<div class="beam beam-right"></div>
+
+		<section class="hero">
+			<div class="hero-copy">
+				<p class="eyebrow">Eliminatoria oficial</p>
+				<h1>Sorteo por llaves</h1>
+				<p>
+					Consulta el cuadro completo del torneo leyendo directamente el archivo JSON de rondas
+					guardado en el proyecto.
+				</p>
+			</div>
+
+			<div class="hero-actions">
+				<a class="ghost-link" href="/">Ver plantilla</a>
+			</div>
+		</section>
+
+		<section class="status-board">
+			<div class="status-card">
+				<span>Bolillero</span>
+				<strong>{totalParticipants}</strong>
+			</div>
+			<div class="status-card">
+				<span>Ronda actual</span>
+				<strong>{currentRoundName}</strong>
+			</div>
+			<div class="status-card champion-preview">
+				<span>Campeón</span>
+				<strong>{roundsData.campeon?.nombreCompleto ?? 'Por definirse'}</strong>
+			</div>
+		</section>
+
+		<section class="control-panel">
+			<div class="panel-copy">
+				<h2>Avance del torneo</h2>
+				<p>
+					Mostrando el contenido actual de <code>public/rondas.json</code>. Para cambiar el
+					cuadro, actualiza ese archivo.
+				</p>
+			</div>
+		</section>
+
+		<section class="bracket-grid">
+			{
+				roundOrder.map((roundKey) => {
+					const matches = roundsData.rondas[roundKey] ?? [];
+					const label = roundLabels[roundKey];
+
+					return (
+						<div class="round-column">
+							<div class="round-header">
+								<span>{label.count}</span>
+								<h3>{label.title}</h3>
+							</div>
+							<div class={`matches-column ${matches.length === 0 ? 'empty-column' : ''}`}>
+								{
+									matches.length === 0 ? (
+										<p>Sin resultados todavía</p>
+									) : (
+										matches.map((match) => (
+											<article class={`match-card ${match.ganador ? 'is-complete' : ''}`}>
+												<div class={`player-slot ${match.ganador === match.jugador1 ? 'is-winner' : ''}`}>
+													<strong>{match.jugador1}</strong>
+													<span>{match.area1}</span>
+												</div>
+												<div class="versus">VS</div>
+												<div class={`player-slot ${match.ganador === match.jugador2 ? 'is-winner' : ''}`}>
+													<strong>{match.jugador2}</strong>
+													<span>{match.area2}</span>
+												</div>
+											</article>
+										))
+									)
+								}
+							</div>
+						</div>
+					);
+				})
+			}
+		</section>
+
+		<section class="champion-stage">
+			<div class={`champion-card ${roundsData.campeon ? 'is-ready' : ''}`}>
+				<div class="champion-glow"></div>
+				<div class="champion-content">
+					<div class="champion-avatar">
+						<div class="champion-number">{roundsData.campeon?.numero ?? '--'}</div>
+					</div>
+					<div class="champion-text">
+						<p class="eyebrow">Gran final</p>
+						<h2>{roundsData.campeon?.nombreCompleto ?? 'Esperando campeón'}</h2>
+						<p>
+							{
+								roundsData.campeon
+									? `${roundsData.campeon.area} levanta el trofeo con el dorsal ${roundsData.campeon.numero}.`
+									: 'La definición aparecerá aquí cuando exista un campeón en el JSON.'
+							}
+						</p>
+					</div>
+				</div>
+			</div>
+		</section>
+	</div>
+</Layout>
+
+<style>
+	:root {
+		--page-bg: #05131f;
+		--surface: rgba(7, 20, 31, 0.84);
+		--text: #f5f7fb;
+		--muted: #9db0c5;
+		--gold: #ffd25e;
+		--shadow: 0 28px 60px rgba(0, 0, 0, 0.32);
+	}
+
+	.knockout-page {
+		position: relative;
+		min-height: 100vh;
+		padding: 34px 18px 54px;
+		overflow: hidden;
+		background:
+			radial-gradient(circle at top, rgba(52, 209, 115, 0.18), transparent 26%),
+			linear-gradient(180deg, rgba(3, 15, 24, 0.98), rgba(4, 20, 33, 0.96) 55%, rgba(9, 44, 29, 0.98)),
+			repeating-linear-gradient(
+				90deg,
+				rgba(26, 112, 63, 0.08) 0,
+				rgba(26, 112, 63, 0.08) 110px,
+				rgba(12, 76, 41, 0.12) 110px,
+				rgba(12, 76, 41, 0.12) 220px
+			);
+	}
+
+	.beam {
+		position: absolute;
+		top: 16px;
+		width: 320px;
+		height: 160px;
+		background: radial-gradient(circle, rgba(255, 255, 255, 0.24), transparent 66%);
+		filter: blur(10px);
+		opacity: 0.8;
+		pointer-events: none;
+	}
+
+	.beam-left { left: -60px; }
+	.beam-right { right: -60px; }
+
+	.hero,
+	.status-board,
+	.control-panel,
+	.bracket-grid,
+	.champion-stage {
+		position: relative;
+		z-index: 1;
+		max-width: 1380px;
+		margin: 0 auto;
+	}
+
+	.hero,
+	.status-board,
+	.control-panel {
+		display: flex;
+		gap: 18px;
+		align-items: center;
+		justify-content: space-between;
+	}
+
+	.hero {
+		margin-bottom: 18px;
+	}
+
+	.eyebrow {
+		margin: 0 0 10px;
+		color: var(--gold);
+		font-size: 0.9rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	h1,
+	h2,
+	h3 {
+		margin: 0;
+		font-family: 'Bebas Neue', sans-serif;
+		font-weight: 400;
+		letter-spacing: 0.04em;
+	}
+
+	h1 {
+		font-size: clamp(3.8rem, 8vw, 6.4rem);
+		line-height: 0.92;
+	}
+
+	.hero-copy p:last-child {
+		max-width: 720px;
+		margin: 14px 0 0;
+		color: var(--muted);
+		font-size: 1.12rem;
+		line-height: 1.45;
+	}
+
+	.hero-actions {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.ghost-link {
+		border-radius: 18px;
+		padding: 14px 18px;
+		font: 700 1rem 'Rajdhani', sans-serif;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		text-decoration: none;
+		transition: transform 180ms ease, box-shadow 180ms ease;
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		color: var(--text);
+		background: rgba(255, 255, 255, 0.03);
+	}
+
+	.ghost-link:hover {
+		transform: translateY(-2px);
+	}
+
+	.status-board {
+		margin-bottom: 16px;
+	}
+
+	.status-card,
+	.control-panel,
+	.round-column,
+	.champion-card {
+		border: 1px solid rgba(255, 255, 255, 0.09);
+		background: linear-gradient(180deg, rgba(8, 21, 32, 0.92), rgba(5, 16, 25, 0.84));
+		box-shadow: var(--shadow);
+		backdrop-filter: blur(18px);
+	}
+
+	.status-card {
+		flex: 1;
+		padding: 16px 18px;
+		border-radius: 24px;
+	}
+
+	.status-card span,
+	.round-header span {
+		display: block;
+		color: #87a0bb;
+		font-size: 0.78rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+	}
+
+	.status-card strong {
+		display: block;
+		margin-top: 8px;
+		font-size: 1.7rem;
+	}
+
+	.champion-preview strong {
+		color: var(--gold);
+	}
+
+	.control-panel {
+		margin-bottom: 22px;
+		padding: 18px 20px;
+		border-radius: 26px;
+	}
+
+	.control-panel p {
+		margin: 8px 0 0;
+		color: var(--muted);
+		font-size: 1.05rem;
+	}
+
+	.bracket-grid {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 16px;
+		align-items: start;
+	}
+
+	.round-column {
+		padding: 14px;
+		border-radius: 28px;
+		min-height: 100%;
+	}
+
+	.round-header {
+		padding: 6px 6px 14px;
+	}
+
+	.round-header h3 {
+		font-size: 2rem;
+	}
+
+	.matches-column {
+		display: grid;
+		gap: 12px;
+	}
+
+	.empty-column {
+		min-height: 180px;
+		place-items: center;
+		display: grid;
+		text-align: center;
+		color: var(--muted);
+	}
+
+	.match-card {
+		padding: 12px;
+		border-radius: 22px;
+		border: 1px solid rgba(255, 210, 94, 0.12);
+		background:
+			linear-gradient(180deg, rgba(6, 17, 27, 0.95), rgba(5, 14, 22, 0.92)),
+			linear-gradient(130deg, rgba(52, 209, 115, 0.08), transparent);
+	}
+
+	.match-card.is-complete {
+		border-color: rgba(255, 210, 94, 0.32);
+	}
+
+	.player-slot {
+		display: block;
+		padding: 10px;
+		border-radius: 16px;
+		border: 1px solid transparent;
+	}
+
+	.player-slot strong {
+		display: block;
+		font-size: 1rem;
+		line-height: 1.1;
+	}
+
+	.player-slot span {
+		display: block;
+		margin-top: 4px;
+		color: var(--muted);
+		font-size: 0.92rem;
+	}
+
+	.player-slot.is-winner {
+		border-color: rgba(52, 209, 115, 0.42);
+		background: rgba(52, 209, 115, 0.08);
+	}
+
+	.versus {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 6px 0;
+		color: var(--gold);
+		font-weight: 700;
+		letter-spacing: 0.18em;
+		font-size: 0.86rem;
+	}
+
+	.champion-stage {
+		margin-top: 26px;
+	}
+
+	.champion-card {
+		position: relative;
+		padding: 22px;
+		border-radius: 32px;
+		overflow: hidden;
+	}
+
+	.champion-card.is-ready {
+		border-color: rgba(255, 210, 94, 0.36);
+	}
+
+	.champion-glow {
+		position: absolute;
+		inset: auto auto -60px 50%;
+		width: 420px;
+		height: 220px;
+		transform: translateX(-50%);
+		background: radial-gradient(circle, rgba(255, 210, 94, 0.18), transparent 65%);
+	}
+
+	.champion-content {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		grid-template-columns: 180px minmax(0, 1fr);
+		gap: 22px;
+		align-items: center;
+	}
+
+	.champion-avatar {
+		display: grid;
+		place-items: center;
+		height: 180px;
+		border-radius: 28px;
+		background:
+			radial-gradient(circle at 50% 24%, rgba(255, 210, 94, 0.22), transparent 30%),
+			linear-gradient(180deg, rgba(9, 24, 38, 0.94), rgba(8, 59, 37, 0.92));
+	}
+
+	.champion-number {
+		font-family: 'Bebas Neue', sans-serif;
+		font-size: 5rem;
+		line-height: 1;
+		color: var(--gold);
+	}
+
+	.champion-text h2 {
+		font-size: clamp(2.4rem, 4vw, 4rem);
+		line-height: 0.95;
+	}
+
+	.champion-text p:last-child {
+		margin: 14px 0 0;
+		color: var(--muted);
+		font-size: 1.08rem;
+	}
+
+	@media (max-width: 1180px) {
+		.bracket-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (max-width: 900px) {
+		.hero,
+		.status-board,
+		.control-panel,
+		.champion-content {
+			grid-template-columns: 1fr;
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		.hero-actions {
+			flex-direction: column;
+			align-items: stretch;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.knockout-page {
+			padding: 24px 12px 40px;
+		}
+
+		.bracket-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.round-column,
+		.champion-card,
+		.control-panel {
+			border-radius: 24px;
+		}
+	}
+</style>
